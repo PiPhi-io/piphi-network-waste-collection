@@ -54,6 +54,30 @@ async def test_restart_restore_stable_entity_identity_and_removal(tmp_path) -> N
     assert await _entities() == []
 
 
+@pytest.mark.anyio
+async def test_stream_membership_is_not_configuration_identity():
+    from pathlib import Path
+
+    manifest = json.loads((Path(__file__).parents[1] / "manifest.json").read_text())
+    first = config()
+    await state.apply_config(first)
+    first_entity = (await _entities())[0]["id"]
+    expanded = first.model_dump(mode="json")
+    expanded["streams"].append({
+        "id": "recycling", "waste_type": "Recycling", "dates": ["2099-01-01"],
+    })
+    expanded = DeviceConfig.model_validate(expanded)
+    # Core's identity fields are literal top-level keys, not array selectors.
+    fields = manifest["identity"]["fields"]
+    first_identity = {field: first.model_dump(mode="json")[field] for field in fields}
+    next_identity = {field: expanded.model_dump(mode="json")[field] for field in fields}
+    assert first_identity == next_identity == {"id": "home"}
+    await state.apply_config(expanded)
+    assert {entry["id"] for entry in await _entities()} == {
+        first_entity, "home:recycling",
+    }
+
+
 async def _entities() -> list[dict]:
     from piphi_network_waste_collection.routes.entities import entities
     return (await entities())["entities"]

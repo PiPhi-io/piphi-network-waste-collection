@@ -90,7 +90,7 @@
     "identity_fields": ["id", "streams[].id"]
   },
   "identity": {
-    "fields": ["id", "streams[].id"]
+    "fields": ["id"]
   },
   "capabilities": {
     "connected": {

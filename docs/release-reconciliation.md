@@ -25,7 +25,7 @@ contains the following later work:
 - Monorepo-only deployment-review and package/build metadata.
 
 This backport includes **deletion behavior, its regression tests,
-Docker persistence/setup documentation and the runtime-volume contract fix below**.
+Docker persistence/setup documentation and the runtime-volume/configuration-identity contract fixes below**.
 It intentionally does not port native
 pull-only delivery, monorepo metadata or support/admission changes.
 
@@ -47,6 +47,24 @@ the mount target remains `/app/data`. No data is moved/deleted, no new mount
 authority is granted, and Core's parser/security checks are not relaxed.
 The old tag/manifest remain immutable; operators must use the reviewed new
 source/release for this correction, not assume v0.2.0 was repaired in place.
+
+## Configuration identity contract
+
+After the mount correction, real Core import/install/start passed, but
+configuration returned HTTP 400: `streams[].id` is an unsupported array selector,
+not a top-level identity field. Core checks literal keys before persisting a
+configuration.
+
+The candidate now declares the stable root `id` as configuration identity.
+Stream membership is editable, not part of household configuration identity.
+Runtime entities still use configuration ID plus stream ID, so adding a stream
+does not rename an existing stream entity. No Core identity parser/hash behavior,
+database schema or persisted data is rewritten by this correction.
+
+The released manifest is unchanged. Normal Core configuration with that
+manifest was rejected before persistence in this exercise; manually provisioned
+or nonstandard existing records were not audited or migrated. Review such
+records before adopting new source; do not silently recalculate stored hashes.
 
 ## Publication boundary
 
