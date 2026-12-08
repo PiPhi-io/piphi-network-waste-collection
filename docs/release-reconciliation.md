@@ -24,14 +24,29 @@ contains the following later work:
 - Separate experimental native pull-only code, routes, build tooling and tests.
 - Monorepo-only deployment-review and package/build metadata.
 
-This backport includes **only deletion behavior, its regression tests and
-Docker persistence/setup documentation**. It intentionally does not port native
+This backport includes **deletion behavior, its regression tests,
+Docker persistence/setup documentation and the runtime-volume contract fix below**.
+It intentionally does not port native
 pull-only delivery, monorepo metadata or support/admission changes.
 
 Deletion first commits the selected durable row removal, then removes its
 in-memory entry. An inactive saved configuration is removable; other saved
 configurations are preserved; repeated removal returns false. Failed durable
 deletion leaves the active configuration intact.
+
+## Core mount contract
+
+Real Linux Core HTTP acceptance rejected the released manifest before install:
+its volume used `source`/`target`, but Core's typed `VolumeMappingModel` requires
+`host`/`container`. The local JSON schema did not constrain `volumes`, so package
+validation missed the mismatch.
+
+The candidate manifest now uses `host`/`container`, and its local schema checks
+these keys. The named volume remains `piphi-network-waste-collection-data` and
+the mount target remains `/app/data`. No data is moved/deleted, no new mount
+authority is granted, and Core's parser/security checks are not relaxed.
+The old tag/manifest remain immutable; operators must use the reviewed new
+source/release for this correction, not assume v0.2.0 was repaired in place.
 
 ## Publication boundary
 
