@@ -59,6 +59,36 @@ async def _entities() -> list[dict]:
     return (await entities())["entities"]
 
 
+@pytest.mark.anyio
+async def test_remove_inactive_saved_schedule_preserves_other_schedules():
+    await state.apply_config(config())
+    await state.apply_config(config().model_copy(update={"id": "other-home"}))
+    # Simulate durable state surviving while its in-memory configuration is absent.
+    for config_id in list(state.registry.ids()):
+        state.registry.remove(config_id)
+    assert await _entities() == []
+    assert await state.remove_config("home") is True
+    assert [item["id"] for item in state.schedule_store().load_all()] == ["other-home"]
+    assert await state.remove_config("home") is False
+    await state.restore_configs()
+    assert [entry["id"] for entry in await _entities()] == ["other-home:refuse"]
+
+
+@pytest.mark.anyio
+async def test_delete_failure_preserves_live_and_saved_schedule(monkeypatch):
+    await state.apply_config(config())
+    store = state.schedule_store()
+
+    def failed_delete(_config_id):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(store, "delete", failed_delete)
+    with pytest.raises(OSError, match="disk full"):
+        await state.remove_config("home")
+    assert state.registry.get("home") is not None
+    assert [item["id"] for item in store.load_all()] == ["home"]
+
+
 def test_v1_database_migrates_without_losing_schedule(tmp_path) -> None:
     path = tmp_path / "v1.sqlite3"
     payload = config().model_dump(mode="json")

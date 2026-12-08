@@ -215,12 +215,11 @@ async def restore_configs() -> None:
 
 
 async def remove_config(config_id: str) -> bool:
-    entry = registry.get(config_id)
-    if entry is None:
-        return False
+    # Durable configuration can outlive its in-memory activation. Remove the
+    # selected saved row even when it is not currently active.
     store = schedule_store()
     store.migrate()
-    store.delete(config_id)
+    deleted = store.delete(config_id)
     removed = registry.remove(config_id)
     if removed is not None:
         append_runtime_event(
@@ -228,7 +227,7 @@ async def remove_config(config_id: str) -> bool:
             removed,
             {"source_status": "manual"},
         )
-    return removed is not None
+    return deleted or removed is not None
 
 
 def _register_automation_actions() -> None:
