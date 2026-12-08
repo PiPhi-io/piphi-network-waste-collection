@@ -29,3 +29,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/piphi_network_waste_collection"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -69,6 +69,7 @@ async def test_stream_membership_is_not_configuration_identity():
     expanded = DeviceConfig.model_validate(expanded)
     # Core's identity fields are literal top-level keys, not array selectors.
     fields = manifest["identity"]["fields"]
+    assert manifest["config"]["identity_fields"] == fields
     first_identity = {field: first.model_dump(mode="json")[field] for field in fields}
     next_identity = {field: expanded.model_dump(mode="json")[field] for field in fields}
     assert first_identity == next_identity == {"id": "home"}

@@ -87,7 +87,7 @@
       "container_id",
       "device_id"
     ],
-    "identity_fields": ["id", "streams[].id"]
+    "identity_fields": ["id"]
   },
   "identity": {
     "fields": ["id"]

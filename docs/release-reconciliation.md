@@ -55,7 +55,8 @@ configuration returned HTTP 400: `streams[].id` is an unsupported array selector
 not a top-level identity field. Core checks literal keys before persisting a
 configuration.
 
-The candidate now declares the stable root `id` as configuration identity.
+The candidate now declares the stable root `id` in both `identity.fields`
+and `config.identity_fields`, with a regression checking equality.
 Stream membership is editable, not part of household configuration identity.
 Runtime entities still use configuration ID plus stream ID, so adding a stream
 does not rename an existing stream entity. No Core identity parser/hash behavior,
@@ -65,6 +66,19 @@ The released manifest is unchanged. Normal Core configuration with that
 manifest was rejected before persistence in this exercise; manually provisioned
 or nonstandard existing records were not audited or migrated. Review such
 records before adopting new source; do not silently recalculate stored hashes.
+
+## Review and test-count correction
+
+Independent technical review found no blocking correctness defect and identified
+the conflicting `config.identity_fields` metadata, corrected above. This is not
+formal GitHub approval.
+
+The previously reported local 80-pass/10-skip result included tests from the
+PEP 582 dependency directory `__pypackages__`. The package-owned suite contains
+35 tests; the ten skips belonged to dependency TTY tests, not this app.
+Pytest collection is now restricted to `tests`, so default CI/local invocation
+cannot accidentally count dependency tests. No dependency versions or coverage
+thresholds are changed by this collection setting.
 
 ## Publication boundary
 
