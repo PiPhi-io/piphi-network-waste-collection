@@ -38,7 +38,7 @@
           "PIPHI_AUTOMATION_LEDGER_PATH": "/app/data/automation-actions.sqlite3"
         },
         "volumes": [
-          {"source": "piphi-network-waste-collection-data", "target": "/app/data"}
+          {"host": "piphi-network-waste-collection-data", "container": "/app/data"}
         ],
         "restart_policy": {
           "name": "unless-stopped",
@@ -87,10 +87,10 @@
       "container_id",
       "device_id"
     ],
-    "identity_fields": ["id", "streams[].id"]
+    "identity_fields": ["id"]
   },
   "identity": {
-    "fields": ["id", "streams[].id"]
+    "fields": ["id"]
   },
   "capabilities": {
     "connected": {

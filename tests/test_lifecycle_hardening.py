@@ -54,9 +54,64 @@ async def test_restart_restore_stable_entity_identity_and_removal(tmp_path) -> N
     assert await _entities() == []
 
 
+@pytest.mark.anyio
+async def test_stream_membership_is_not_configuration_identity():
+    from pathlib import Path
+
+    manifest = json.loads((Path(__file__).parents[1] / "manifest.json").read_text())
+    first = config()
+    await state.apply_config(first)
+    first_entity = (await _entities())[0]["id"]
+    expanded = first.model_dump(mode="json")
+    expanded["streams"].append({
+        "id": "recycling", "waste_type": "Recycling", "dates": ["2099-01-01"],
+    })
+    expanded = DeviceConfig.model_validate(expanded)
+    # Core's identity fields are literal top-level keys, not array selectors.
+    fields = manifest["identity"]["fields"]
+    assert manifest["config"]["identity_fields"] == fields
+    first_identity = {field: first.model_dump(mode="json")[field] for field in fields}
+    next_identity = {field: expanded.model_dump(mode="json")[field] for field in fields}
+    assert first_identity == next_identity == {"id": "home"}
+    await state.apply_config(expanded)
+    assert {entry["id"] for entry in await _entities()} == {
+        first_entity, "home:recycling",
+    }
+
+
 async def _entities() -> list[dict]:
     from piphi_network_waste_collection.routes.entities import entities
     return (await entities())["entities"]
+
+
+@pytest.mark.anyio
+async def test_remove_inactive_saved_schedule_preserves_other_schedules():
+    await state.apply_config(config())
+    await state.apply_config(config().model_copy(update={"id": "other-home"}))
+    # Simulate durable state surviving while its in-memory configuration is absent.
+    for config_id in list(state.registry.ids()):
+        state.registry.remove(config_id)
+    assert await _entities() == []
+    assert await state.remove_config("home") is True
+    assert [item["id"] for item in state.schedule_store().load_all()] == ["other-home"]
+    assert await state.remove_config("home") is False
+    await state.restore_configs()
+    assert [entry["id"] for entry in await _entities()] == ["other-home:refuse"]
+
+
+@pytest.mark.anyio
+async def test_delete_failure_preserves_live_and_saved_schedule(monkeypatch):
+    await state.apply_config(config())
+    store = state.schedule_store()
+
+    def failed_delete(_config_id):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(store, "delete", failed_delete)
+    with pytest.raises(OSError, match="disk full"):
+        await state.remove_config("home")
+    assert state.registry.get("home") is not None
+    assert [item["id"] for item in store.load_all()] == ["home"]
 
 
 def test_v1_database_migrates_without_losing_schedule(tmp_path) -> None:

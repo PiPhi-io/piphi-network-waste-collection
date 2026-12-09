@@ -54,3 +54,18 @@ def test_manual_scope_does_not_advertise_provider_features() -> None:
     assert set(manifest["commands"]) == {"refresh"}
     for unsupported in ("municipality lookup", "calendar import", "provider sync", "scraping"):
         assert unsupported not in text
+
+
+def test_persistent_volume_uses_core_manifest_contract() -> None:
+    manifest = json.loads((ROOT / "manifest.json").read_text())
+    volumes = manifest["runtime"]["linux"]["container"]["volumes"]
+    # Keep the same durable volume identity/target; only correct the wire keys.
+    assert volumes == [{
+        "host": "piphi-network-waste-collection-data",
+        "container": "/app/data",
+    }]
+    schema = json.loads((ROOT / "schema/piphi-manifest.schema.json").read_text())
+    volume_schema = schema["properties"]["runtime"]["properties"]["linux"][
+        "properties"
+    ]["container"]["properties"]["volumes"]["items"]
+    assert set(volume_schema["required"]) == {"host", "container"}
