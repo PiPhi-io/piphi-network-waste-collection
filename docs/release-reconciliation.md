@@ -82,10 +82,10 @@ thresholds are changed by this collection setting.
 
 ## Publication boundary
 
-The package version is left unchanged while this source fix is reviewed.
-Before publishing these changed bytes, choose a new version (for example a
-reviewed patch release), align the existing release metadata, and run the
-repository's existing release workflow against its new immutable tag.
+The source fix was reviewed and merged without changing the released version.
+The subsequent version-only candidate aligns metadata for **0.2.1**; it is not
+published or qualified as a release. After separate approval, use the
+repository's existing release workflow against a new immutable tag.
 Do not overwrite v0.2.0 or create a duplicate Apps release.
 
 Requalify that exact image digest for both declared architectures,

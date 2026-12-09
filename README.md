@@ -50,7 +50,7 @@ pdm install -G dev --frozen-lockfile
 pdm run pytest
 pdm run ruff check src tests scripts
 pdm run python scripts/validate.py
-pdm run python scripts/check_release.py v0.2.0
+pdm run python scripts/check_release.py v0.2.1
 ```
 
 Tests use controlled clocks, frozen synthetic fixtures with provenance, failure
@@ -61,11 +61,11 @@ qualification claims.
 ## Container
 
 ```bash
-docker build -t ghcr.io/piphi-io/piphi-network-waste-collection:0.2.0 .
+docker build -t ghcr.io/piphi-io/piphi-network-waste-collection:0.2.1 .
 docker run -d --name waste-collection --read-only --tmpfs /tmp \
   --mount type=volume,source=waste-collection-data,target=/app/data \
   --env-file .env \
-  -p 127.0.0.1:4205:4205 ghcr.io/piphi-io/piphi-network-waste-collection:0.2.0
+  -p 127.0.0.1:4205:4205 ghcr.io/piphi-io/piphi-network-waste-collection:0.2.1
 ```
 
 Create a private `.env` from `.env.example` and set a strong unique

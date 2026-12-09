@@ -22,7 +22,7 @@ def test_exact_release_metadata_preserves_governance() -> None:
     manifest = json.loads((ROOT / "manifest.json").read_text())
     with (ROOT / "pyproject.toml").open("rb") as handle:
         project = tomllib.load(handle)["project"]
-    version = "0.2.0"
+    version = "0.2.1"
     image = f"ghcr.io/piphi-io/piphi-network-waste-collection:{version}"
     assert manifest["version"] == project["version"] == version
     assert manifest["image"] == manifest["runtime"]["linux"]["container"]["image"] == image
