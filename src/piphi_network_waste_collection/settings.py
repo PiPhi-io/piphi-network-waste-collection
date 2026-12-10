@@ -4,7 +4,7 @@ import os
 
 INTEGRATION_ID = "piphi-network-waste-collection"
 INTEGRATION_NAME = "PiPhi Network Waste Collection"
-INTEGRATION_VERSION = "0.2.0"
+INTEGRATION_VERSION = "0.2.1"
 PROJECT_KIND = "integration"
 PROJECT_PRESET = "sensor-device"
 PROJECT_DOMAIN = "local-data"

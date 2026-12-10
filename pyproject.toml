@@ -1,6 +1,6 @@
 [project]
 name = "piphi-network-waste-collection"
-version = "0.2.0"
+version = "0.2.1"
 description = "Provider-independent manual waste collection schedules for PiPhi Network."
 requires-python = ">=3.11"
 dependencies = [
